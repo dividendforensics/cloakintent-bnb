@@ -8,7 +8,7 @@
   "originAssetId": "nep141:17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
   "destSymbol": "USDT",
   "destDecimals": 18,
-  "destAssetId": "nep245:v2_1.omni.hot.tg:56_2w93GqMcEmQFDru84j3HZZWt557r",
+  "destAssetId": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
   "totalAmountMicro": "25000000000",
   "totalAmountFormatted": "25,000 USDC",
   "sumChunksMicro": "25000000000",
@@ -80,7 +80,7 @@
     "version": "CLOAKINTENT_V1",
     "planId": "CLK-C779E109",
     "originAssetId": "nep141:17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
-    "destAssetId": "nep245:v2_1.omni.hot.tg:56_2w93GqMcEmQFDru84j3HZZWt557r",
+    "destAssetId": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
     "totalAmountMicro": "25000000000",
     "slippageBps": 75,
     "confidentiality": "public",
@@ -120,7 +120,7 @@
       }
     ]
   },
-  "intentDigest": "d26bda4caec60d04487973eec48f782166d8c320edbf2efb7e2a6be824701c77",
+  "intentDigest": "fa20f0c07b1fe3a86d9aa289c95be194b5da8559a0ab4c9de8975e568de3c594",
   "spentNonces": [
     "6555507cae0de6fac18754b0d5e0eba53ee7beba28c3b1066d1874f0b30f22c0",
     "a77f8b14a4e93af5e42fb4c448c28f96eaf26c59c53dc6d2b91364db40387d8a",

@@ -57,7 +57,7 @@ const OFFLINE_SNAPSHOT_TOKENS: TokenResponse[] = [
     contractAddress: "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
   },
   {
-    assetId: "nep245:v2_1.omni.hot.tg:56_2w93GqMcEmQFDru84j3HZZWt557r",
+    assetId: "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
     decimals: 18,
     blockchain: "bsc" as TokenResponse["blockchain"],
     symbol: "USDT",

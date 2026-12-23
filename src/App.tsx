@@ -95,6 +95,39 @@ export default function App() {
 
   const observer = useMemo(() => buildObserverComparison(plan), [plan]);
 
+  const liveSpotEstimate = useMemo(() => {
+    if (!catalog) return null;
+    const allTokens = [...catalog.originTokens, ...catalog.bscTokens];
+    const originToken =
+      allTokens.find((t) => t.assetId === activePreset.originAssetId) ??
+      allTokens.find(
+        (t) =>
+          String(t.symbol).toUpperCase() === activePreset.originSymbol.toUpperCase() &&
+          String(t.blockchain).toLowerCase() === activePreset.originBlockchain.toLowerCase()
+      );
+    const destToken =
+      allTokens.find((t) => t.assetId === activePreset.destAssetId) ??
+      allTokens.find(
+        (t) =>
+          String(t.symbol).toUpperCase() === activePreset.destSymbol.toUpperCase() &&
+          String(t.blockchain).toLowerCase() === "bsc"
+      );
+    if (!originToken?.price || !destToken?.price || destToken.price <= 0) return null;
+    const chunk0In =
+      Number(plan.chunks[0].amountMicro) / 10 ** activePreset.originDecimals;
+    const usdValue = chunk0In * originToken.price;
+    const outAmount = usdValue / destToken.price;
+    return {
+      outAmount,
+      usdValue,
+      formatted: `${outAmount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: activePreset.destSymbol === "BNB" ? 4 : 2,
+      })} ${plan.destSymbol}`,
+      isLive: catalog.source === "LIVE_1CLICK_API",
+    };
+  }, [catalog, activePreset, plan.chunks, plan.destSymbol]);
+
   useEffect(() => {
     let alive = true;
     fetchLiveCrossChainTokens().then((res) => {
@@ -110,27 +143,6 @@ export default function App() {
       alive = false;
     };
   }, []);
-
-  useEffect(() => {
-    let alive = true;
-    setQuoteLoading(true);
-    fetchLiveDryQuote({
-      originAssetId: activePreset.originAssetId,
-      destAssetId: activePreset.destAssetId,
-      amountMicro: plan.chunks[0].amountMicro,
-      slippageBps,
-      refundTo: activePreset.refundAddress,
-      recipient: activePreset.recipientAddress,
-      confidentiality: "public",
-    }).then((res) => {
-      if (!alive) return;
-      setQuote(res);
-      setQuoteLoading(false);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [activePreset, plan.chunks, slippageBps]);
 
   useEffect(() => {
     let alive = true;
@@ -183,6 +195,7 @@ export default function App() {
     setSelectedChunk(0);
     setPolicyLog([]);
     setWalletSign(null);
+    setQuote(null);
   }
 
   function runAttack(kind: "valid" | "budget" | "slippage" | "replay" | "recipient") {
@@ -326,20 +339,29 @@ export default function App() {
 
       <section className="kpi-grid">
         <div className="kpi-card">
-          <div className="kpi-label">Live NEAR 1Click Quote (Chunk #1)</div>
+          <div className="kpi-label">Live NEAR 1Click Valuation (Chunk #1)</div>
           <div className="kpi-value" style={{ color: "var(--emerald)" }}>
             {quoteLoading
               ? "QUOTING..."
               : quote?.ok
-              ? `${Number(quote.amountOutFormatted).toFixed(2)} ${plan.destSymbol}`
+              ? `${Number(quote.amountOutFormatted).toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: activePreset.destSymbol === "BNB" ? 4 : 2,
+                })} ${plan.destSymbol}`
               : quote?.source === "AUTH_REQUIRED"
               ? "AUTH REQUIRED"
+              : liveSpotEstimate
+              ? liveSpotEstimate.formatted
               : "READY"}
           </div>
           <div className="kpi-sub">
             {quote?.ok
               ? `HTTP ${quote.httpStatus} · ETA ${quote.timeEstimateSec}s · ${quote.latencyMs} ms`
-              : "1click.chaindefuser.com/v0/quote"}
+              : liveSpotEstimate
+              ? liveSpotEstimate.isLive
+                ? "Live 1Click Spot · Click for solver quote"
+                : "Spot Estimate · Click for solver quote"
+              : "1click.chaindefuser.com/v0/tokens"}
           </div>
         </div>
         <div className="kpi-card">
@@ -393,9 +415,10 @@ export default function App() {
               <div>
                 <h2 className="panel-title">Configure Confidential Cross-Chain Route to BNB Chain</h2>
                 <p className="panel-subtitle">
-                  Queries real live solver quotes from <code>https://1click.chaindefuser.com</code>{" "}
-                  with zero wallet required. Switch to <code>basic</code> or <code>advanced</code>{" "}
-                  with an optional user bearer token for authenticated Confidential Intents.
+                  Streams live token spot prices from <code>/v0/tokens</code> and executes on-demand
+                  solver quotes via <code>POST /v0/quote</code> when clicked (zero wallet required).
+                  Switch to <code>basic</code> or <code>advanced</code> with an optional Partner
+                  JWT for confidential quotes.
                 </p>
               </div>
               <button type="button" className="primary-btn" onClick={handleFetchQuote} disabled={quoteLoading}>

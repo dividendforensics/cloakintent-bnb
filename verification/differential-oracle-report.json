@@ -5,7 +5,7 @@
   "plan_id": "CLK-C779E109",
   "chunk_count": 4,
   "total_amount_micro": "25000000000",
-  "intent_digest": "d26bda4caec60d04487973eec48f782166d8c320edbf2efb7e2a6be824701c77",
+  "intent_digest": "fa20f0c07b1fe3a86d9aa289c95be194b5da8559a0ab4c9de8975e568de3c594",
   "forged_plus_1bps_rejected": true,
-  "forged_digest_preview": "a0cc8226e5712b90"
+  "forged_digest_preview": "f8108e33ead2dff1"
 }
