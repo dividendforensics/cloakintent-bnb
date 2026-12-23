@@ -11,6 +11,7 @@ import {
   verifyIntentEnvelope,
 } from "../src/core/cloakEngine";
 import { buildSdkQuoteRequest } from "../src/core/nearOneClick";
+import { buildVersionedNonceBytes, toBase58 } from "../src/core/nearConfidentialAuth";
 import { QuoteRequest } from "@defuse-protocol/one-click-sdk-typescript";
 
 describe("CloakIntent BNB — Cryptographic Splitter, Policy Firewall & NEAR 1Click SDK", () => {
@@ -206,5 +207,20 @@ describe("CloakIntent BNB — Cryptographic Splitter, Policy Firewall & NEAR 1Cl
     expect(req.dry).toBe(true);
     expect(req.swapType).toBe(QuoteRequest.swapType.EXACT_INPUT);
     expect(req.confidentiality).toBe(QuoteRequest.confidentiality.ADVANCED);
+  });
+
+  it("constructs exact 32-byte NEAR VersionedNonce and Base58 encoding for live private shard auth", () => {
+    const nowMs = 1798010000000;
+    const deadlineMs = nowMs + 300_000;
+    const fixedRand = new Uint8Array([1, 2, 3, 4, 5, 6, 7]);
+    const nonce = buildVersionedNonceBytes("252812b3", nowMs, deadlineMs, fixedRand);
+    expect(nonce.length).toBe(32);
+    expect(Array.from(nonce.slice(0, 5))).toEqual([0x56, 0x28, 0xf6, 0xc6, 0x00]);
+    expect(Array.from(nonce.slice(5, 9))).toEqual([0x25, 0x28, 0x12, 0xb3]);
+    const dv = new DataView(nonce.buffer);
+    expect(dv.getBigUint64(9, true)).toBe(BigInt(deadlineMs) * 1_000_000n);
+    expect(dv.getBigUint64(17, true)).toBe(BigInt(nowMs) * 1_000_000n);
+    expect(Array.from(nonce.slice(25, 32))).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(toBase58(new Uint8Array([0, 0, 1]))).toBe("112");
   });
 });

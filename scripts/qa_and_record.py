@@ -31,10 +31,10 @@ for d in (SHOT_DIR, VIDEO_DIR, WORK_DIR):
 NARRATION_CHAPTERS = [
     (
         "c1_intro",
-        "Welcome to CloakIntent BNB, built for the BNB Chain Privacy Hackathon NEAR Intents track. "
-        "It connects directly to the live NEAR One Click solver API to turn treasury swaps into confidential, "
-        "unlinked cross-chain intents settling on BNB Chain.",
-        "01  OVERVIEW  |  CloakIntent BNB · Official NEAR 1Click SDK",
+        "Welcome to CloakIntent BNB version two, built for the BNB Chain Privacy Hackathon NEAR Intents track. "
+        "It authenticates live against the NEAR Confidential Private Shard using ERC-191 and the exact thirty-two-byte "
+        "VersionedNonce, while routing cross-chain intents to BNB Chain.",
+        "01  OVERVIEW  |  CloakIntent BNB v2.0 · Live NEAR Private Shard Auth",
     ),
     (
         "c2_flow",
@@ -99,7 +99,8 @@ async def capture_qa_and_video(audio_info):
 
         await page_qa.goto(LIVE_URL, wait_until="load", timeout=60000)
         await page_qa.get_by_text("VERIFIED (2/2)").wait_for(timeout=20000)
-        await page_qa.wait_for_timeout(3500)  # allow live 1Click API tokens & quote
+        await page_qa.get_by_text("PRIVATE SHARD AUTH HTTP 200").first.wait_for(timeout=25000)
+        await page_qa.wait_for_timeout(2000)  # allow live 1Click API tokens & quote
 
         overflow = await page_qa.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         print(f"QA_OVERFLOW={overflow}")
@@ -107,11 +108,14 @@ async def capture_qa_and_video(audio_info):
         body_t1 = await page_qa.inner_text("body")
         assert "0 DUST LEAK" in body_t1, "Expected 0 DUST LEAK!"
         assert "VERIFIED (2/2)" in body_t1, "Expected Ed25519 VERIFIED (2/2)!"
+        assert "PRIVATE SHARD AUTH HTTP 200" in body_t1, "Expected live NEAR Private Shard auth HTTP 200!"
+        assert "0x5628f6c6" in body_t1, "Expected exact 32B VersionedNonce magic prefix!"
         assert "LIVE TOKENS" in body_t1 or "OFFLINE SNAPSHOT" in body_t1, "Expected 1Click catalog badge!"
+        print("LIVE_CONFIDENTIAL_SHARD_AUTH=True")
         print("LIVE_1CLICK_TOKEN_BADGE=", "LIVE TOKENS" in body_t1)
         print("LIVE_1CLICK_QUOTE=", "LIVE 1CLICK SOLVER QUOTE:" in body_t1)
 
-        await page_qa.get_by_text("Interactive Multi-Hop Confidential Solver Flow").scroll_into_view_if_needed()
+        await page_qa.get_by_text("Live NEAR Confidential Private Shard Session").scroll_into_view_if_needed()
         await page_qa.evaluate("window.scrollBy(0, -100)")
         await page_qa.wait_for_timeout(350)
         await page_qa.screenshot(path=str(SHOT_DIR / "01-live-1click-flow-graph.png"))
@@ -166,7 +170,8 @@ async def capture_qa_and_video(audio_info):
         pv = await ctx_vid.new_page()
         await pv.goto(LIVE_URL, wait_until="load", timeout=60000)
         await pv.get_by_text("VERIFIED (2/2)").wait_for(timeout=20000)
-        await pv.wait_for_timeout(2000)
+        await pv.get_by_text("PRIVATE SHARD AUTH HTTP 200").first.wait_for(timeout=25000)
+        await pv.wait_for_timeout(1500)
 
         # Ch 1: Hero & KPIs
         await pv.evaluate("window.scrollTo({top: 0, behavior: 'smooth'})")

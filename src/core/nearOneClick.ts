@@ -154,7 +154,7 @@ export async function fetchLiveDryQuote(params: {
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (params.authToken && params.authToken.trim()) {
-      headers["Authorization"] = `Bearer ${params.authToken.trim()}`;
+      headers["X-API-Key"] = params.authToken.trim();
     }
     const resp = await fetch(`${ONE_CLICK_BASE_URL}/v0/quote`, {
       method: "POST",

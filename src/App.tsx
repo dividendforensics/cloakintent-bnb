@@ -19,6 +19,10 @@ import {
   type LiveQuoteResult,
   type LiveTokenCatalog,
 } from "./core/nearOneClick";
+import {
+  authenticateConfidentialShardSession,
+  type ConfidentialSessionProof,
+} from "./core/nearConfidentialAuth";
 import { pingBscTestnetRpc, signDigestWithMetaMask, type BscRpcStatus, type WalletSignResult } from "./core/bscWallet";
 import { shortHex } from "./core/sha256";
 import { IntentFlowViz } from "./components/IntentFlowViz";
@@ -41,6 +45,8 @@ export default function App() {
   const [quoteLoading, setQuoteLoading] = useState<boolean>(false);
   const [rpcStatus, setRpcStatus] = useState<BscRpcStatus | null>(null);
   const [rpcLoading, setRpcLoading] = useState<boolean>(false);
+  const [shardProof, setShardProof] = useState<ConfidentialSessionProof | null>(null);
+  const [shardLoading, setShardLoading] = useState<boolean>(false);
 
   const [policyLog, setPolicyLog] = useState<PolicyEvaluationResult[]>([]);
   const [signedBundle, setSignedBundle] = useState<SignedEnvelopeBundle | null>(null);
@@ -93,6 +99,12 @@ export default function App() {
     let alive = true;
     fetchLiveCrossChainTokens().then((res) => {
       if (alive) setCatalog(res);
+    });
+    setShardLoading(true);
+    authenticateConfidentialShardSession().then((res) => {
+      if (!alive) return;
+      setShardProof(res);
+      setShardLoading(false);
     });
     return () => {
       alive = false;
@@ -154,6 +166,12 @@ export default function App() {
     setRpcLoading(true);
     setRpcStatus(await pingBscTestnetRpc());
     setRpcLoading(false);
+  }
+
+  async function handleReauthShard() {
+    setShardLoading(true);
+    setShardProof(await authenticateConfidentialShardSession());
+    setShardLoading(false);
   }
 
   function selectPreset(id: string) {
@@ -259,13 +277,20 @@ export default function App() {
         <div className="brand">
           <img src="./cloak-logo.png" alt="CloakIntent BNB" className="brand-logo" />
           <div>
-            <div className="brand-title">CloakIntent BNB</div>
+            <div className="brand-title">CloakIntent BNB v2.0</div>
             <div className="brand-sub">
-              Official NEAR 1Click SDK · Confidential Solver Splits · Ed25519 Policy Firewall
+              Live NEAR Private Shard Auth · Official 1Click SDK · Ed25519 Policy Firewall
             </div>
           </div>
         </div>
         <div className="status-pills">
+          <span className={`badge ${shardProof?.ok ? "badge-emerald" : "badge-gold"}`}>
+            {shardProof?.ok
+              ? `PRIVATE SHARD AUTH HTTP ${shardProof.privateShardHttpStatus}`
+              : shardLoading
+              ? "AUTHING SHARD..."
+              : "SHARD AUTH READY"}
+          </span>
           <span className={`badge ${catalog?.source === "LIVE_1CLICK_API" ? "badge-emerald" : "badge-gold"}`}>
             {catalog
               ? catalog.source === "LIVE_1CLICK_API"
@@ -460,6 +485,83 @@ export default function App() {
                 )}
               </div>
             )}
+          </section>
+
+          <section className="panel" style={{ borderColor: shardProof?.ok ? "rgba(16,185,129,0.45)" : undefined }}>
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">
+                  Live NEAR Confidential Private Shard Session (ERC-191 + 32B VersionedNonce)
+                </h2>
+                <p className="panel-subtitle">
+                  Queries live <code>intents.near::current_salt</code>, builds the exact 32-byte{" "}
+                  <code>VersionedNonce</code>, signs an empty ownership intent via ERC-191,
+                  exchanges it at <code>POST /v0/auth/authenticate</code>, and verifies live{" "}
+                  <code>GET /v0/account/balances</code> on the NEAR Confidential Private Shard
+                  (raw JWT discarded immediately in memory — zero secrets stored or displayed).
+                </p>
+              </div>
+              <div className="btn-row">
+                <span className={`badge ${shardProof?.ok ? "badge-emerald" : "badge-gold"}`}>
+                  {shardProof?.ok
+                    ? `PRIVATE SHARD AUTH HTTP ${shardProof.privateShardHttpStatus}`
+                    : shardLoading
+                    ? "VERIFYING..."
+                    : "IDLE"}
+                </span>
+                <button type="button" className="ghost-btn" onClick={handleReauthShard} disabled={shardLoading}>
+                  {shardLoading ? "Authenticating..." : "Re-Auth Private Shard"}
+                </button>
+              </div>
+            </div>
+            {shardProof ? (
+              <div className="split-2">
+                <div className="subcard emerald">
+                  <div className="kv-row">
+                    <span className="kv-key">intents.near::current_salt</span>
+                    <span className="kv-val" style={{ color: "var(--gold)" }}>
+                      0x{shardProof.saltHex} ({shardProof.saltLive ? "LIVE RPC" : "FALLBACK"})
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-key">32B VersionedNonce Prefix</span>
+                    <span className="kv-val" style={{ color: "var(--cyan)" }}>
+                      {shardProof.nonceHexPrefix}... ({shardProof.nonceBytes} bytes)
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-key">Ephemeral ERC-191 Signer</span>
+                    <span className="kv-val">{shortHex(shardProof.signerAddress, 10, 6)}</span>
+                  </div>
+                </div>
+                <div className="subcard cyan">
+                  <div className="kv-row">
+                    <span className="kv-key">POST /v0/auth/authenticate</span>
+                    <span className="kv-val" style={{ color: "var(--emerald)" }}>
+                      HTTP {shardProof.authHttpStatus} · JWT {shardProof.expiresInSec}s ({shardProof.jwtLengthBytes}B)
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-key">GET /v0/account/balances</span>
+                    <span className="kv-val" style={{ color: "var(--emerald)" }}>
+                      HTTP {shardProof.privateShardHttpStatus} · {shardProof.balancesCount} private balances
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-key">End-to-End Auth Latency</span>
+                    <span className="kv-val">{shardProof.latencyMs} ms</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="banner warn">Authenticating live session with NEAR Confidential Private Shard...</div>
+            )}
+            <div className="banner ok" style={{ marginTop: 10 }}>
+              <strong>Why CloakIntent Splits Exist (Official NEAR Docs Warning):</strong> Foreign-to-foreign
+              Confidential Intents hide swap execution on the private shard, yet public chain deposits &amp;
+              withdrawals of matching size/timing can still be linked. CloakIntent breaks that correlation
+              with non-uniform BigInt splits + jittered solver deadlines (&ge; {plan.minSpreadSec}s gap).
+            </div>
           </section>
 
           <section className="split-2">
@@ -744,8 +846,9 @@ export default function App() {
 
       <footer className="footer">
         <div>
-          CloakIntent BNB · Official @defuse-protocol/one-click-sdk-typescript@0.1.26 · Live
-          1click.chaindefuser.com · WebCrypto Ed25519 · Z3 6/6 UNSAT · TS ≡ Python Oracle.
+          CloakIntent BNB v2.0 · Live NEAR Confidential Private Shard Auth (ERC-191 + 32B
+          VersionedNonce) · Official @defuse-protocol/one-click-sdk-typescript@0.1.26 · WebCrypto
+          Ed25519 · Z3 6/6 UNSAT · TS ≡ Python Oracle.
         </div>
         <div>BNB Chain Privacy Hackathon · NEAR Intents Track</div>
       </footer>
