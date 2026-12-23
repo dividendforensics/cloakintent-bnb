@@ -100,7 +100,14 @@ async def capture_qa_and_video(audio_info):
         await page_qa.goto(LIVE_URL, wait_until="load", timeout=60000)
         await page_qa.get_by_text("VERIFIED (2/2)").wait_for(timeout=20000)
         await page_qa.get_by_text("PRIVATE SHARD AUTH HTTP 200").first.wait_for(timeout=25000)
-        await page_qa.wait_for_timeout(2000)  # allow live 1Click API tokens & quote
+        try:
+            await page_qa.locator("text=/LIVE TOKENS|OFFLINE SNAPSHOT/").first.wait_for(timeout=20000)
+        except Exception:
+            print("EARLY_CONSOLE_ERRORS:", console_errors)
+            print("EARLY_PAGE_ERRORS:", page_errors)
+            print("EARLY_BODY_SNIPPET:", (await page_qa.inner_text("body"))[:500])
+            raise
+        await page_qa.wait_for_timeout(500)  # allow final spot KPI settle
 
         overflow = await page_qa.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         print(f"QA_OVERFLOW={overflow}")
@@ -171,7 +178,8 @@ async def capture_qa_and_video(audio_info):
         await pv.goto(LIVE_URL, wait_until="load", timeout=60000)
         await pv.get_by_text("VERIFIED (2/2)").wait_for(timeout=20000)
         await pv.get_by_text("PRIVATE SHARD AUTH HTTP 200").first.wait_for(timeout=25000)
-        await pv.wait_for_timeout(1500)
+        await pv.locator("text=/LIVE TOKENS|OFFLINE SNAPSHOT/").first.wait_for(timeout=20000)
+        await pv.wait_for_timeout(800)
 
         # Ch 1: Hero & KPIs
         await pv.evaluate("window.scrollTo({top: 0, behavior: 'smooth'})")

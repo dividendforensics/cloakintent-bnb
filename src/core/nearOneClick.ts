@@ -73,6 +73,22 @@ const OFFLINE_SNAPSHOT_TOKENS: TokenResponse[] = [
     price: 441.69,
     priceUpdatedAt: "2026-12-22T00:00:00.000Z",
   },
+  {
+    assetId: "nep141:arb-0xaf88d065e77c8cc2239327c5edb3a432268e5831.omft.near",
+    decimals: 6,
+    blockchain: "arb" as TokenResponse["blockchain"],
+    symbol: "USDC",
+    price: 1.0,
+    priceUpdatedAt: "2026-12-23T00:00:00.000Z",
+  },
+  {
+    assetId: "nep141:sol-5ce3bf3a31af18be40ba30f721101b4341690186.omft.near",
+    decimals: 6,
+    blockchain: "sol" as TokenResponse["blockchain"],
+    symbol: "USDC",
+    price: 1.0,
+    priceUpdatedAt: "2026-12-23T00:00:00.000Z",
+  },
 ];
 
 export function buildSdkQuoteRequest(params: {
@@ -109,10 +125,23 @@ export function buildSdkQuoteRequest(params: {
 
 export async function fetchLiveCrossChainTokens(): Promise<LiveTokenCatalog> {
   const t0 = performance.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     OpenAPI.BASE = ONE_CLICK_BASE_URL;
     OpenAPI.TOKEN = undefined;
-    const all = await OneClickService.getTokens();
+    const req = OneClickService.getTokens();
+    req.catch(() => {});
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        try {
+          req.cancel();
+        } catch {
+          // ignore cancellation errors
+        }
+        reject(new Error("1Click /v0/tokens request timed out (5s)"));
+      }, 5000);
+    });
+    const all = await Promise.race([req, timeoutPromise]);
     const bsc = all.filter((t) => String(t.blockchain).toLowerCase() === "bsc");
     const origins = all.filter((t) =>
       ["near", "eth", "arb", "sol", "base"].includes(String(t.blockchain).toLowerCase()) &&
@@ -136,6 +165,8 @@ export async function fetchLiveCrossChainTokens(): Promise<LiveTokenCatalog> {
       latencyMs: Number((performance.now() - t0).toFixed(1)),
       error: err instanceof Error ? err.message : "Network unavailable",
     };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -151,6 +182,8 @@ export async function fetchLiveDryQuote(params: {
 }): Promise<LiveQuoteResult> {
   const t0 = performance.now();
   const reqBody = buildSdkQuoteRequest(params);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (params.authToken && params.authToken.trim()) {
@@ -160,6 +193,7 @@ export async function fetchLiveDryQuote(params: {
       method: "POST",
       headers,
       body: JSON.stringify(reqBody),
+      signal: controller.signal,
     });
     const latencyMs = Number((performance.now() - t0).toFixed(1));
     if (resp.status === 401 && params.confidentiality !== "public") {
@@ -246,5 +280,7 @@ export async function fetchLiveDryQuote(params: {
       latencyMs: Number((performance.now() - t0).toFixed(1)),
       message: `Network error calling 1Click API: ${err instanceof Error ? err.message : String(err)}`,
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
