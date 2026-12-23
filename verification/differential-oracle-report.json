@@ -1,0 +1,11 @@
+{
+  "oracle_status": "CROSS_LANGUAGE_MATCH (TS === PYTHON)",
+  "assertions_passed": 6,
+  "assertions_total": 6,
+  "plan_id": "CLK-C779E109",
+  "chunk_count": 4,
+  "total_amount_micro": "25000000000",
+  "intent_digest": "d26bda4caec60d04487973eec48f782166d8c320edbf2efb7e2a6be824701c77",
+  "forged_plus_1bps_rejected": true,
+  "forged_digest_preview": "a0cc8226e5712b90"
+}

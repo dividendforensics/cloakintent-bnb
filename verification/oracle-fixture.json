@@ -1,0 +1,130 @@
+{
+  "planId": "CLK-C779E109",
+  "presetId": "dao-treasury-rebalance",
+  "title": "DAO Treasury Rebalance",
+  "originBlockchain": "near",
+  "originSymbol": "USDC",
+  "originDecimals": 6,
+  "originAssetId": "nep141:17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+  "destSymbol": "USDT",
+  "destDecimals": 18,
+  "destAssetId": "nep245:v2_1.omni.hot.tg:56_2w93GqMcEmQFDru84j3HZZWt557r",
+  "totalAmountMicro": "25000000000",
+  "totalAmountFormatted": "25,000 USDC",
+  "sumChunksMicro": "25000000000",
+  "conservationExact": true,
+  "slippageBps": 75,
+  "minSpreadSec": 90,
+  "actualMinGapSec": 104,
+  "totalSpreadSec": 348,
+  "recipientAddress": "0x71c7656ec7ab88b098defb751b7401b5f6d8976f",
+  "refundAddress": "treasury.near",
+  "confidentiality": "public",
+  "baseTimestampIso": "2026-12-23T07:13:20.000Z",
+  "chunks": [
+    {
+      "index": 0,
+      "chunkId": "chunk-1",
+      "amountMicro": "10283687943",
+      "amountFormatted": "10,283.68 USDC",
+      "sharePct": 41.13,
+      "minOutputMicro": "10206560283",
+      "deadlineOffsetSec": 120,
+      "deadlineIso": "2026-12-23T07:15:20.000Z",
+      "nonce": "6555507cae0de6fac18754b0d5e0eba53ee7beba28c3b1066d1874f0b30f22c0",
+      "stealthCommitment": "edcacdbc3e07d9ae4263aefe796cb0ceef9707cc6223fee7d8d07ee4f25a9607",
+      "solverHopLabel": "Omni Intent Pool → Solver A"
+    },
+    {
+      "index": 1,
+      "chunkId": "chunk-2",
+      "amountMicro": "4432624113",
+      "amountFormatted": "4,432.62 USDC",
+      "sharePct": 17.73,
+      "minOutputMicro": "4399379432",
+      "deadlineOffsetSec": 233,
+      "deadlineIso": "2026-12-23T07:17:13.000Z",
+      "nonce": "a77f8b14a4e93af5e42fb4c448c28f96eaf26c59c53dc6d2b91364db40387d8a",
+      "stealthCommitment": "b2b24352ecc00c3dc4ca5f857fe586636b64be2f5d8a71e142692f827b927fca",
+      "solverHopLabel": "Stealth Relay B → BSC Bridge"
+    },
+    {
+      "index": 2,
+      "chunkId": "chunk-3",
+      "amountMicro": "3368794326",
+      "amountFormatted": "3,368.79 USDC",
+      "sharePct": 13.48,
+      "minOutputMicro": "3343528368",
+      "deadlineOffsetSec": 364,
+      "deadlineIso": "2026-12-23T07:19:24.000Z",
+      "nonce": "c4aafe7bad1232f55b997083e8623ad105784d94797d43258899bfc9ba22f987",
+      "stealthCommitment": "60cb511248be6042e8f284168297337876436481ea8ef9f75eb93819ea606718",
+      "solverHopLabel": "Confidential Batch C → Liquidity Vault"
+    },
+    {
+      "index": 3,
+      "chunkId": "chunk-4",
+      "amountMicro": "6914893618",
+      "amountFormatted": "6,914.89 USDC",
+      "sharePct": 27.66,
+      "minOutputMicro": "6863031915",
+      "deadlineOffsetSec": 468,
+      "deadlineIso": "2026-12-23T07:21:08.000Z",
+      "nonce": "3324e730d45b8c28f5bbc0242d2ac7ab82b85404c4b06aecdb56b1f303563c05",
+      "stealthCommitment": "be330f0e374cdc387ceb8369b433b602efd9dd519d11131ed21679f4b31edcf8",
+      "solverHopLabel": "Solver D → Split Escrow"
+    }
+  ],
+  "envelopePayload": {
+    "standard": "NEP-413 / EIP-191",
+    "version": "CLOAKINTENT_V1",
+    "planId": "CLK-C779E109",
+    "originAssetId": "nep141:17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+    "destAssetId": "nep245:v2_1.omni.hot.tg:56_2w93GqMcEmQFDru84j3HZZWt557r",
+    "totalAmountMicro": "25000000000",
+    "slippageBps": 75,
+    "confidentiality": "public",
+    "recipientCommitment": "ea9b2da5f073954fb5cd7976e8383924a1e7c9a4ffaee483f2b3ab83a3cf0bfa",
+    "chunks": [
+      {
+        "index": 0,
+        "amountMicro": "10283687943",
+        "minOutputMicro": "10206560283",
+        "deadlineOffsetSec": 120,
+        "nonce": "6555507cae0de6fac18754b0d5e0eba53ee7beba28c3b1066d1874f0b30f22c0",
+        "stealthCommitment": "edcacdbc3e07d9ae4263aefe796cb0ceef9707cc6223fee7d8d07ee4f25a9607"
+      },
+      {
+        "index": 1,
+        "amountMicro": "4432624113",
+        "minOutputMicro": "4399379432",
+        "deadlineOffsetSec": 233,
+        "nonce": "a77f8b14a4e93af5e42fb4c448c28f96eaf26c59c53dc6d2b91364db40387d8a",
+        "stealthCommitment": "b2b24352ecc00c3dc4ca5f857fe586636b64be2f5d8a71e142692f827b927fca"
+      },
+      {
+        "index": 2,
+        "amountMicro": "3368794326",
+        "minOutputMicro": "3343528368",
+        "deadlineOffsetSec": 364,
+        "nonce": "c4aafe7bad1232f55b997083e8623ad105784d94797d43258899bfc9ba22f987",
+        "stealthCommitment": "60cb511248be6042e8f284168297337876436481ea8ef9f75eb93819ea606718"
+      },
+      {
+        "index": 3,
+        "amountMicro": "6914893618",
+        "minOutputMicro": "6863031915",
+        "deadlineOffsetSec": 468,
+        "nonce": "3324e730d45b8c28f5bbc0242d2ac7ab82b85404c4b06aecdb56b1f303563c05",
+        "stealthCommitment": "be330f0e374cdc387ceb8369b433b602efd9dd519d11131ed21679f4b31edcf8"
+      }
+    ]
+  },
+  "intentDigest": "d26bda4caec60d04487973eec48f782166d8c320edbf2efb7e2a6be824701c77",
+  "spentNonces": [
+    "6555507cae0de6fac18754b0d5e0eba53ee7beba28c3b1066d1874f0b30f22c0",
+    "a77f8b14a4e93af5e42fb4c448c28f96eaf26c59c53dc6d2b91364db40387d8a",
+    "c4aafe7bad1232f55b997083e8623ad105784d94797d43258899bfc9ba22f987",
+    "3324e730d45b8c28f5bbc0242d2ac7ab82b85404c4b06aecdb56b1f303563c05"
+  ]
+}
